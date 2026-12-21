@@ -44,10 +44,11 @@
     .stat .k { font-size: 0.68rem; color: var(--muted); }
     .stat .v { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
     .bar-wrap { margin-top: 10px; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 0.76rem; margin-bottom: 4px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.76rem; margin-bottom: 4px; gap: 6px; }
     .bar { height: 10px; background: #0a0d12; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
     .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--qi), var(--trib)); width: 0%; transition: width 0.2s; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .pill-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     button {
       background: var(--card2); color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
@@ -58,6 +59,7 @@
     button.dao { background: #4c1727; border-color: var(--dao); color: #ffe4e6; }
     button.pve { background: #522312; border-color: var(--pve); color: #ffedd5; }
     button.ok { background: #144332; border-color: var(--ok); color: #d1fae5; }
+    button.pill-btn { background: #26213d; border-color: #a78bfa; color: #ede9fe; font-size: 0.75rem; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .list { display: grid; gap: 8px; margin-top: 8px; }
     .item {
@@ -88,28 +90,23 @@
 </head>
 <body>
   <div class="app">
-    <!-- LAYAR NARASI PEMBUKA -->
     <section class="card intro-card" id="introScreen">
       <div>
         <div class="muted">PROLOG • DUNIA PERSILATAN & DAO</div>
         <h2>Takdir Kultivasi</h2>
       </div>
       <div class="intro-lore">
-        Di atas awan sembilan langit, para kultivator menyerap <strong>Qi</strong> semesta untuk melampaui batas fana. Setiap kenaikan <em>Realm</em> dipanggil oleh murka <strong>Tribulation</strong>—ujian petir yang memisahkan keabadian dari <em>Qi Deviation</em>.
-      </div>
-      <div class="intro-lore">
-        Di bawah langit, monster buas menjaga gua roh, murid sekte saling menguji pedang, dan para leluhur menyisakan warisan <strong>Dao</strong>. Jika tubuh tumbang, <strong>Reinkarnasi</strong> membuka siklus baru dengan ingatan yang kian tajam.
+        Setiap ranah terbagi atas <strong>Level 1–9</strong>. Semakin tinggi ranah, semakin berat menembus batas langit—dan <strong>Tribulation</strong> nyaris mustahil ditaklukkan hanya dengan keberuntungan tanpa Pil penstabil mahal.
       </div>
       <button class="gold" id="btnEnterGame">Masuk ke Jalur Dao</button>
     </section>
 
-    <!-- LAYAR GAME UTAMA -->
     <div id="gameScreen" class="hidden" style="display:grid; gap:10px;">
       <section class="card">
         <div class="top">
           <div>
             <h1>Takdir Kultivasi</h1>
-            <div class="realm" id="realmName">Qi Condensation</div>
+            <div class="realm" id="realmName">Kondensasi Qi • Lv. 1/9</div>
           </div>
           <div class="row-mini">
             <button id="btnShowIntro">Prolog</button>
@@ -120,13 +117,13 @@
         <div class="stats">
           <div class="stat"><div class="k">Power</div><div class="v" id="power">0</div></div>
           <div class="stat"><div class="k">Spirit Stones</div><div class="v" id="ss">0</div></div>
-          <div class="stat"><div class="k">Resonansi</div><div class="v" id="res">0</div></div>
+          <div class="stat"><div class="k">Pil Trib.</div><div class="v" id="tribPills">0/0</div></div>
           <div class="stat"><div class="k">Dao Poin</div><div class="v" id="dao">0</div></div>
         </div>
 
         <div class="bar-wrap">
           <div class="bar-label">
-            <span id="qiText">Qi: 0 / 30 (0.0/s)</span>
+            <span id="qiText">Qi: 0 / 20 (0.0/s)</span>
             <span id="intText">Integrity: 6/6</span>
           </div>
           <div class="bar"><i id="qiBar"></i></div>
@@ -134,17 +131,22 @@
 
         <div class="actions">
           <button class="gold" id="btnMeditate">Meditasi (+Qi)</button>
-          <button class="trib" id="btnTrib" disabled>Tribulation</button>
+          <button class="trib" id="btnAdvance" disabled>Naik Lv. / Tribulation</button>
         </div>
+
+        <div class="pill-row">
+          <button class="pill-btn" id="btnUsePillSky">Pakai Pil Penstabil (+25%)</button>
+          <button class="pill-btn" id="btnUsePillGod">Pakai Pil Dewa (+45% & Aman)</button>
+        </div>
+        <div class="muted" id="tribChanceInfo" style="margin-top:6px;">Peluang lolos: -</div>
       </section>
 
-      <!-- MENU 1: KULTIVASI -->
       <div id="tabCultivation" style="display:grid; gap:10px;">
         <section class="card">
           <div class="top">
             <div>
               <div class="item-title">Reinkarnasi (Prestige)</div>
-              <div class="muted" id="reincDesc">Minimal Golden Core untuk mereset realm & meraih Dao.</div>
+              <div class="muted" id="reincDesc">Minimal Golden Core untuk mereset ranah & meraih Dao.</div>
             </div>
             <button class="dao" id="btnReinc" disabled>Reinkarnasi (+0 Dao)</button>
           </div>
@@ -156,37 +158,34 @@
               <div class="item-title">Ekspedisi Gua Roh</div>
               <div class="muted">Pilih durasi lalu kirim kultivasi AFK</div>
             </div>
-            <div class="row-mini">
-              <button id="btnSim10m">+10m Uji</button>
-            </div>
+            <div class="row-mini"><button id="btnSim10m">+10m Uji</button></div>
           </div>
-
           <div class="dur-row">
             <button class="dur-btn active" data-hours="1">1 Jam</button>
             <button class="dur-btn" data-hours="4">4 Jam</button>
             <button class="dur-btn" data-hours="8">8 Jam</button>
           </div>
-
           <div id="expStatus" class="exp-box"></div>
           <div class="list" id="caves"></div>
         </section>
       </div>
 
-      <!-- MENU 2: BELANJA -->
       <div id="tabShop" class="hidden" style="display:grid; gap:10px;">
         <section class="card">
-          <div class="item-title">Upgrade & Pil/Pusaka (SS)</div>
+          <div class="item-title">Pil Tribulation Mahal (SS)</div>
+          <div class="list" id="tribShop"></div>
+        </section>
+        <section class="card">
+          <div class="item-title">Upgrade & Pemulihan (SS)</div>
           <div class="list" id="shop"></div>
         </section>
-
         <section class="card">
           <div class="item-title">Skill Dao Permanen</div>
-          <div class="muted" id="daoSkillMeta">Gunakan Poin Dao untuk membuka warisan lintas siklus.</div>
+          <div class="muted" id="daoSkillMeta">Gunakan Poin Dao untuk warisan lintas siklus.</div>
           <div class="list" id="daoSkills"></div>
         </section>
       </div>
 
-      <!-- MENU 3: BERTARUNG -->
       <div id="tabBattle" class="hidden" style="display:grid; gap:10px;">
         <section class="card">
           <div class="item-title">PvE: Monster, Boss & NPC Kultivator</div>
@@ -211,44 +210,50 @@
   </nav>
 
   <script>
-    const SAVE_KEY = "takdir_kultivasi_idle_v6";
+    const SAVE_KEY = "takdir_kultivasi_idle_v7";
     const MAX_AFK_SEC = 12 * 3600;
+    const MAX_SUB_LV = 9;
 
     const REALMS = [
-      { name: "Qi Condensation", reqQi: 30, bolts: 0, dmg: 0, qpsBase: 1.2, pwr: 15 },
-      { name: "Foundation", reqQi: 90, bolts: 1, dmg: 2, qpsBase: 3.0, pwr: 45 },
-      { name: "Golden Core", reqQi: 240, bolts: 2, dmg: 2, qpsBase: 7.5, pwr: 110 },
-      { name: "Nascent Soul", reqQi: 600, bolts: 3, dmg: 3, qpsBase: 18.0, pwr: 240 },
-      { name: "Immortal Ascension", reqQi: 1500, bolts: 4, dmg: 3, qpsBase: 40.0, pwr: 520 }
+      { name: "Kondensasi Qi", baseReq: 25, reqMult: 1.38, qpsBase: 1.2, pwr: 15, tribBaseChance: 0.55, bolts: 1, dmg: 2 },
+      { name: "Fondasi Dao", baseReq: 180, reqMult: 1.52, qpsBase: 3.2, pwr: 65, tribBaseChance: 0.34, bolts: 2, dmg: 3 },
+      { name: "Inti Emas", baseReq: 1400, reqMult: 1.68, qpsBase: 8.5, pwr: 210, tribBaseChance: 0.20, bolts: 3, dmg: 4 },
+      { name: "Jiwa Bayi", baseReq: 12000, reqMult: 1.85, qpsBase: 22.0, pwr: 680, tribBaseChance: 0.12, bolts: 4, dmg: 5 },
+      { name: "Kenaikan Abadi", baseReq: 95000, reqMult: 2.05, qpsBase: 55.0, pwr: 2100, tribBaseChance: 0.0, bolts: 0, dmg: 0 }
+    ];
+
+    const TRIB_PILLS = [
+      { id: "sky", name: "Pil Penstabil Langit", cost: 140, bonusChance: 0.25, safeFail: false, desc: "+25% peluang lolos Tribulation (sekali pakai)" },
+      { id: "god", name: "Pil Dewa Penahan Petir", cost: 420, bonusChance: 0.45, safeFail: true, desc: "+45% peluang lolos & cegah turun Lv saat gagal" }
     ];
 
     const PVE_ENEMIES = [
-      { id: "wolf", name: "Serigala Bayangan Qi", kind: "Monster", minRealm: 0, power: 22, qi: 25, ss: 6, daoBonus: 0, cdSec: 12 },
-      { id: "lin", name: "Murid Luar Lin", kind: "NPC", minRealm: 0, power: 38, qi: 40, ss: 9, daoBonus: 0, cdSec: 15 },
-      { id: "turtle", name: "Kura-Kura Giok Retak", kind: "Monster", minRealm: 1, power: 85, qi: 95, ss: 18, daoBonus: 0, cdSec: 20 },
-      { id: "bai", name: "Tetua Bai", kind: "NPC", minRealm: 2, power: 155, qi: 210, ss: 32, daoBonus: 0, cdSec: 25 },
-      { id: "dragon", name: "Naga Petir Lembah", kind: "Boss", minRealm: 2, power: 210, qi: 320, ss: 55, daoBonus: 1, cdSec: 45 },
-      { id: "ancestor", name: "Leluhur Pedang Awan", kind: "Boss", minRealm: 3, power: 390, qi: 700, ss: 110, daoBonus: 2, cdSec: 60 }
+      { id: "wolf", name: "Serigala Bayangan Qi", kind: "Monster", minRealm: 0, power: 24, qi: 30, ss: 8, daoBonus: 0, cdSec: 12 },
+      { id: "lin", name: "Murid Luar Lin", kind: "NPC", minRealm: 0, power: 55, qi: 70, ss: 14, daoBonus: 0, cdSec: 15 },
+      { id: "turtle", name: "Kura-Kura Giok Retak", kind: "Monster", minRealm: 1, power: 145, qi: 340, ss: 35, daoBonus: 0, cdSec: 20 },
+      { id: "bai", name: "Tetua Bai", kind: "NPC", minRealm: 2, power: 360, qi: 2400, ss: 95, daoBonus: 0, cdSec: 25 },
+      { id: "dragon", name: "Naga Petir Lembah", kind: "Boss", minRealm: 2, power: 520, qi: 4500, ss: 180, daoBonus: 1, cdSec: 45 },
+      { id: "ancestor", name: "Leluhur Pedang Awan", kind: "Boss", minRealm: 3, power: 1450, qi: 32000, ss: 420, daoBonus: 2, cdSec: 60 }
     ];
 
     const CAVES = [
-      { id: "jade", name: "Gua Giok Tenang", minRealm: 0, qiMult: 1.35, ssPerHour: 2.5, heal: 2, desc: "Fokus Qi + pulih Integrity" },
-      { id: "thunder", name: "Gua Petir Kuno", minRealm: 0, qiMult: 1.0, ssPerHour: 4.5, resChance: 0.35, desc: "Fokus SS + peluang Resonansi" },
-      { id: "abyss", name: "Jurang Dao Dalam", minRealm: 1, qiMult: 1.9, ssPerHour: 6.0, resChance: 0.5, desc: "Syarat Foundation • Hasil tinggi" }
+      { id: "jade", name: "Gua Giok Tenang", minRealm: 0, qiMult: 1.35, ssPerHour: 3, heal: 2, desc: "Fokus Qi + pulih Integrity" },
+      { id: "thunder", name: "Gua Petir Kuno", minRealm: 0, qiMult: 1.0, ssPerHour: 8, resChance: 0.35, desc: "Fokus SS + peluang Resonansi" },
+      { id: "abyss", name: "Jurang Dao Dalam", minRealm: 1, qiMult: 1.9, ssPerHour: 18, resChance: 0.5, desc: "Syarat Fondasi • Hasil tinggi" }
     ];
 
     const DAO_SKILLS = [
       { id: "root", name: "Akar Roh Abadi", desc: "+25% Qi/detik & Qi ekspedisi per level", cost: 2, maxLv: 5 },
       { id: "mine", name: "Tambang Giok Langit", desc: "+20% SS pasif & ekspedisi per level", cost: 3, maxLv: 5 },
-      { id: "ward", name: "Perisai Petir Dao", desc: "+1 bonus dadu Tribulation per level", cost: 4, maxLv: 3 },
-      { id: "legacy", name: "Warisan Reinkarnasi", desc: "+15 SS & +1 Resonansi awal tiap reinkarnasi", cost: 5, maxLv: 3 }
+      { id: "ward", name: "Perisai Petir Dao", desc: "+6% peluang lolos Tribulation per level", cost: 4, maxLv: 3 },
+      { id: "legacy", name: "Warisan Reinkarnasi", desc: "+35 SS & +1 Resonansi awal tiap reinkarnasi", cost: 5, maxLv: 3 }
     ];
 
     const UPGRADES = [
-      { id: "meridian", name: "Meridian Sekte", desc: "+0.8 Qi/detik & +1 SS/10s", baseCost: 5, mult: 1.45 },
-      { id: "pill", name: "Pil Penenang", desc: "Pulihkan +3 Integrity (sekali pakai)", baseCost: 4, mult: 1.25, consumable: true },
-      { id: "umbrella", name: "Payung Giok", desc: "Kurangi 1 dmg per petir (lv maks 3)", baseCost: 12, mult: 2.2, maxLv: 3 },
-      { id: "robe", name: "Jubah Awan", desc: "+1 bonus dadu Tribulation (lv maks 3)", baseCost: 10, mult: 2.0, maxLv: 3 }
+      { id: "meridian", name: "Meridian Sekte", desc: "+0.8 Qi/detik & SS pasif", baseCost: 6, mult: 1.48 },
+      { id: "pill", name: "Pil Penenang", desc: "Pulihkan +3 Integrity (sekali pakai)", baseCost: 5, mult: 1.25, consumable: true },
+      { id: "umbrella", name: "Payung Giok", desc: "Kurangi 1 dmg per petir (lv maks 3)", baseCost: 25, mult: 2.3, maxLv: 3 },
+      { id: "robe", name: "Jubah Awan", desc: "+1 bonus dadu Tribulation (lv maks 3)", baseCost: 22, mult: 2.1, maxLv: 3 }
     ];
 
     let selectedHours = 1;
@@ -256,52 +261,66 @@
     let showIntro = true;
 
     let game = {
-      realm: 0, qi: 0, ss: 3, integrity: 6, maxIntegrity: 6, resonance: 0,
+      realm: 0, subLv: 1, qi: 0, ss: 5, integrity: 6, maxIntegrity: 6, resonance: 0,
+      tribBuff: { chance: 0, safeFail: false, label: "" },
+      pillStock: { sky: 0, god: 0 },
       dao: 0, totalDaoEarned: 0, reincarnations: 0, ascended: false,
       lv: { meridian: 0, pill: 0, umbrella: 0, robe: 0 },
       daoLv: { root: 0, mine: 0, ward: 0, legacy: 0 },
       clearedBosses: {}, pveCooldownUntil: 0, expedition: null,
       lastSeen: Date.now(), ssTimer: 0,
-      logs: ["Selamat datang di jalur kultivasi solo."]
+      logs: ["Selamat datang. Setiap ranah memiliki Level 1–9."]
     };
 
-    function log(msg) {
-      game.logs.unshift(msg);
-      if (game.logs.length > 40) game.logs.pop();
+    function log(msg) { game.logs.unshift(msg); if (game.logs.length > 40) game.logs.pop(); }
+    function getReqQi() {
+      const r = REALMS[game.realm];
+      return Math.round(r.baseReq * Math.pow(r.reqMult, game.subLv - 1));
     }
     function getDaoQiMult() { return 1 + game.totalDaoEarned * 0.10 + (game.daoLv.root || 0) * 0.25; }
     function getDaoSsMult() { return 1 + game.totalDaoEarned * 0.05 + (game.daoLv.mine || 0) * 0.20; }
-    function getDaoRollBonus() { return Math.min(3, Math.floor(game.totalDaoEarned / 4)) + (game.daoLv.ward || 0); }
-    function getQps() { return (REALMS[game.realm].qpsBase + game.lv.meridian * 0.8) * getDaoQiMult(); }
-    function getPower() {
-      const base = REALMS[game.realm].pwr;
-      const upg = game.lv.meridian * 10 + game.lv.umbrella * 28 + game.lv.robe * 24 + game.resonance * 12;
-      const daoBonus = 1 + game.totalDaoEarned * 0.12 + (game.daoLv.root || 0) * 0.15 + (game.daoLv.ward || 0) * 0.15;
-      return Math.round((base + upg) * daoBonus);
+    function getQps() {
+      const r = REALMS[game.realm];
+      return (r.qpsBase * Math.pow(1.18, game.subLv - 1) + game.lv.meridian * 0.8) * getDaoQiMult();
     }
-    function getReincarnationGain() { return (game.realm < 2 && !game.ascended) ? 0 : Math.max(1, game.realm * 2 + (game.ascended ? 5 : 0)); }
+    function getPower() {
+      const r = REALMS[game.realm];
+      const base = r.pwr * Math.pow(1.16, game.subLv - 1);
+      const upg = game.lv.meridian * 12 + game.lv.umbrella * 45 + game.lv.robe * 35 + game.resonance * 18;
+      return Math.round((base + upg) * (1 + game.totalDaoEarned * 0.12));
+    }
+    function getTribChance() {
+      const r = REALMS[game.realm];
+      if (game.realm >= REALMS.length - 1) return 0;
+      const luck = Math.min(0.08, game.resonance * 0.02 + game.lv.robe * 0.02);
+      const ward = (game.daoLv.ward || 0) * 0.06;
+      const raw = r.tribBaseChance + luck + ward + (game.tribBuff.chance || 0);
+      return Math.max(0.03, Math.min(0.95, raw));
+    }
+    function getReincarnationGain() {
+      if (game.realm < 2 && !game.ascended) return 0;
+      return Math.max(1, game.realm * 2 + Math.floor(game.subLv / 3) + (game.ascended ? 6 : 0));
+    }
     function upgradeCost(u) { return Math.ceil(u.baseCost * Math.pow(u.mult, game.lv[u.id] || 0)); }
     function fmtDuration(sec) {
       const s = Math.max(0, Math.floor(sec));
       return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
 
-    function save() {
-      game.lastSeen = Date.now();
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...game, introSeen: !showIntro }));
-    }
-
+    function save() { game.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify({ ...game, introSeen: !showIntro })); }
     function load() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return;
-        const parsed = JSON.parse(raw);
-        showIntro = !parsed.introSeen;
+        const p = JSON.parse(raw);
+        showIntro = !p.introSeen;
         game = {
-          ...game, ...parsed,
-          lv: { ...game.lv, ...(parsed.lv || {}) },
-          daoLv: { ...game.daoLv, ...(parsed.daoLv || {}) },
-          clearedBosses: { ...(parsed.clearedBosses || {}) }
+          ...game, ...p,
+          lv: { ...game.lv, ...(p.lv || {}) },
+          daoLv: { ...game.daoLv, ...(p.daoLv || {}) },
+          pillStock: { ...game.pillStock, ...(p.pillStock || {}) },
+          tribBuff: { ...game.tribBuff, ...(p.tribBuff || {}) },
+          clearedBosses: { ...(p.clearedBosses || {}) }
         };
         const elapsed = Math.min(MAX_AFK_SEC, Math.max(0, (Date.now() - (game.lastSeen || Date.now())) / 1000));
         if (elapsed > 5) {
@@ -322,6 +341,81 @@
       render();
     }
 
+    function buyTribPill(id) {
+      const item = TRIB_PILLS.find((x) => x.id === id);
+      if (!item || game.ss < item.cost) return;
+      game.ss -= item.cost;
+      game.pillStock[id] = (game.pillStock[id] || 0) + 1;
+      log(`Membeli ${item.name} (${item.cost} SS).`);
+      save(); render();
+    }
+
+    function useTribPill(id) {
+      if ((game.pillStock[id] || 0) <= 0) return;
+      const item = TRIB_PILLS.find((x) => x.id === id);
+      game.pillStock[id] -= 1;
+      game.tribBuff = {
+        chance: Math.max(game.tribBuff.chance || 0, item.bonusChance),
+        safeFail: game.tribBuff.safeFail || item.safeFail,
+        label: item.name
+      };
+      log(`Mengaktifkan ${item.name} untuk Tribulation berikutnya.`);
+      save(); render();
+    }
+
+    function doAdvance() {
+      const req = getReqQi();
+      if (game.qi < req) return;
+      game.qi -= req;
+
+      if (game.subLv < MAX_SUB_LV) {
+        const subFailChance = Math.max(0, (game.realm - 1) * 0.06 + (game.subLv >= 8 ? 0.08 : 0));
+        if (Math.random() < subFailChance && !game.tribBuff.safeFail) {
+          game.subLv = Math.max(1, game.subLv - 1);
+          game.integrity = Math.max(1, game.integrity - 2);
+          log(`Gangguan jalur di ${REALMS[game.realm].name}! Turun ke Lv. ${game.subLv}.`);
+        } else {
+          game.subLv += 1;
+          log(`Naik ke ${REALMS[game.realm].name} Lv. ${game.subLv}/9.`);
+        }
+        game.tribBuff = { chance: 0, safeFail: false, label: "" };
+        save(); render();
+        return;
+      }
+
+      if (game.realm >= REALMS.length - 1) {
+        game.ascended = true;
+        log("Puncak Kenaikan Abadi Lv. 9 tercapai!");
+        save(); render();
+        return;
+      }
+
+      const chance = getTribChance();
+      const usedBuff = game.tribBuff.label || "Tanpa Pil (Keberuntungan)";
+      const safeFail = game.tribBuff.safeFail;
+      game.tribBuff = { chance: 0, safeFail: false, label: "" };
+
+      if (Math.random() < chance) {
+        game.realm += 1;
+        game.subLv = 1;
+        game.integrity = game.maxIntegrity;
+        game.ss += 12 * game.realm;
+        if (game.realm === REALMS.length - 1) game.ascended = true;
+        log(`LOLOS TRIBULATION (${usedBuff}, ${Math.round(chance * 100)}%) → ${REALMS[game.realm].name} Lv. 1!`);
+      } else {
+        game.integrity = Math.max(1, game.integrity - 3);
+        game.resonance = Math.min(4, game.resonance + 1);
+        if (safeFail) {
+          game.subLv = 8;
+          log(`Tribulation GAGAL (${usedBuff}, ${Math.round(chance * 100)}%), namun Pil Dewa menahan di Lv. 8!`);
+        } else {
+          game.subLv = Math.max(1, game.subLv - (game.realm >= 2 ? 3 : 2));
+          log(`QI DEVIATION! Gagal Tribulation (${usedBuff}, ${Math.round(chance * 100)}%) → turun ke Lv. ${game.subLv}.`);
+        }
+      }
+      save(); render();
+    }
+
     function fightPve(enemyId) {
       const now = Date.now();
       if (now < game.pveCooldownUntil) return;
@@ -339,11 +433,10 @@
           game.dao += e.daoBonus; game.totalDaoEarned += e.daoBonus;
           bossNote = ` • First Clear +${e.daoBonus} Dao!`;
         }
-        log(`Menang lawan ${e.name} (${Math.round(winChance * 100)}%): +${e.qi} Qi, +${ssGain} SS${bossNote}`);
+        log(`Menang vs ${e.name}: +${e.qi} Qi, +${ssGain} SS${bossNote}`);
       } else {
         game.integrity = Math.max(1, game.integrity - 1);
-        game.qi = Math.max(0, game.qi - Math.round(e.qi * 0.25));
-        log(`Kalah dari ${e.name} (Power ${myPwr} vs ${e.power}). Integrity -1.`);
+        log(`Kalah vs ${e.name} (Power ${myPwr} vs ${e.power}).`);
       }
       save(); render();
     }
@@ -353,8 +446,10 @@
       if (gain <= 0) return;
       const legacyLv = game.daoLv.legacy || 0;
       game.dao += gain; game.totalDaoEarned += gain; game.reincarnations += 1;
-      game.realm = 0; game.qi = 0; game.ss = 3 + legacyLv * 15; game.integrity = game.maxIntegrity;
+      game.realm = 0; game.subLv = 1; game.qi = 0;
+      game.ss = 5 + legacyLv * 35; game.integrity = game.maxIntegrity;
       game.resonance = Math.min(3, legacyLv); game.ascended = false;
+      game.tribBuff = { chance: 0, safeFail: false, label: "" };
       game.lv = { meridian: 0, pill: 0, umbrella: 0, robe: 0 }; game.expedition = null; game.ssTimer = 0;
       log(`Reinkarnasi #${game.reincarnations}! +${gain} Dao.`);
       save(); render();
@@ -387,12 +482,8 @@
       const rewardSs = Math.round(exp.hours * cave.ssPerHour * getDaoSsMult());
       game.qi += rewardQi; game.ss += rewardSs;
       if (cave.heal) game.integrity = Math.min(game.maxIntegrity, game.integrity + cave.heal);
-      let bonusText = "";
-      if (cave.resChance && exp.hours >= 4 && Math.random() < cave.resChance && game.resonance < 3) {
-        game.resonance += 1; bonusText = " • +1 Resonansi!";
-      }
       game.expedition = null;
-      log(`Klaim ${cave.name}: +${Math.floor(rewardQi)} Qi, +${rewardSs} SS${bonusText}`);
+      log(`Klaim ${cave.name}: +${Math.floor(rewardQi)} Qi, +${rewardSs} SS.`);
       save(); render();
     }
 
@@ -404,31 +495,6 @@
       const interval = Math.max(4, 10 - game.lv.meridian * 0.5);
       if (game.ssTimer >= interval) { game.ssTimer -= interval; game.ss += Math.max(1, Math.round(getDaoSsMult())); }
       render();
-    }
-
-    function doTribulation() {
-      const cur = REALMS[game.realm];
-      if (game.ascended || game.qi < cur.reqQi) return;
-      const nextIdx = Math.min(REALMS.length - 1, game.realm + 1);
-      const next = REALMS[nextIdx];
-      game.qi -= cur.reqQi;
-      let totalDmg = 0;
-      for (let i = 0; i < next.bolts; i++) {
-        const roll = Math.floor(Math.random() * 6) + 1 + game.resonance + game.lv.robe + getDaoRollBonus();
-        let dmg = roll >= 5 ? 0 : roll >= 3 ? Math.max(0, next.dmg - 1) : next.dmg;
-        dmg = Math.max(0, dmg - game.lv.umbrella);
-        totalDmg += dmg; game.integrity -= dmg;
-      }
-      if (game.integrity <= 0) {
-        game.integrity = game.lv.pill > 0 ? (game.lv.pill--, 3) : 2;
-        game.qi *= 0.5; game.resonance = Math.min(3, game.resonance + 1);
-        log(`Qi Deviation! (dmg ${totalDmg}).`);
-      } else {
-        game.realm = nextIdx; game.integrity = game.maxIntegrity; game.ss += 5;
-        if (nextIdx === REALMS.length - 1) { game.ascended = true; log("Immortal Ascension tercapai!"); }
-        else log(`Lolos Tribulation → ${next.name} (+5 SS).`);
-      }
-      save(); render();
     }
 
     function buyUpgrade(id) {
@@ -449,28 +515,56 @@
       document.getElementById("bottomNav").classList.toggle("hidden", showIntro);
       if (showIntro) return;
 
-      const cur = REALMS[game.realm];
+      const r = REALMS[game.realm];
+      const req = getReqQi();
       const qps = getQps();
-      const myPwr = getPower();
-      document.getElementById("realmName").textContent = game.ascended ? `${cur.name} (Endless)` : cur.name;
-      document.getElementById("power").textContent = myPwr;
+      const isTrib = game.subLv >= MAX_SUB_LV && game.realm < REALMS.length - 1;
+      const chance = getTribChance();
+
+      document.getElementById("realmName").textContent = `${r.name} • Lv. ${game.subLv}/${MAX_SUB_LV}`;
+      document.getElementById("power").textContent = getPower();
       document.getElementById("ss").textContent = Math.floor(game.ss);
-      document.getElementById("res").textContent = game.resonance;
+      document.getElementById("tribPills").textContent = `${game.pillStock.sky || 0}/${game.pillStock.god || 0}`;
       document.getElementById("dao").textContent = game.dao;
-      document.getElementById("qiBar").style.width = `${Math.min(100, (game.qi / cur.reqQi) * 100)}%`;
-      document.getElementById("qiText").textContent = `Qi: ${Math.floor(game.qi)} / ${cur.reqQi} (${qps.toFixed(1)}/s)`;
+      document.getElementById("qiBar").style.width = `${Math.min(100, (game.qi / req) * 100)}%`;
+      document.getElementById("qiText").textContent = `Qi: ${Math.floor(game.qi)} / ${req} (${qps.toFixed(1)}/s)`;
       document.getElementById("intText").textContent = `Integrity: ${game.integrity}/${game.maxIntegrity}`;
 
-      const btnTrib = document.getElementById("btnTrib");
-      btnTrib.disabled = game.ascended || game.qi < cur.reqQi;
-      btnTrib.textContent = game.ascended ? "Puncak Tercapai" : `Tribulation (${REALMS[Math.min(REALMS.length - 1, game.realm + 1)].bolts} Petir)`;
+      const btnAdv = document.getElementById("btnAdvance");
+      btnAdv.disabled = game.qi < req;
+      btnAdv.textContent = isTrib ? `Tribulation (${r.bolts} Petir)` : `Naik Lv. ${game.subLv + 1}`;
+
+      const btnSky = document.getElementById("btnUsePillSky");
+      const btnGod = document.getElementById("btnUsePillGod");
+      btnSky.disabled = (game.pillStock.sky || 0) <= 0;
+      btnGod.disabled = (game.pillStock.god || 0) <= 0;
+      btnSky.textContent = `Pil Penstabil (${game.pillStock.sky || 0})`;
+      btnGod.textContent = `Pil Dewa (${game.pillStock.god || 0})`;
+
+      document.getElementById("tribChanceInfo").textContent = isTrib
+        ? `Peluang lolos Tribulation: ${Math.round(chance * 100)}% ${game.tribBuff.label ? `• Buff: ${game.tribBuff.label}` : "• Tanpa Pil (Keberuntungan)"}`
+        : `Target berikutnya: ${r.name} Lv. ${Math.min(MAX_SUB_LV, game.subLv + 1)}`;
 
       const gain = getReincarnationGain();
       const btnReinc = document.getElementById("btnReinc");
       btnReinc.disabled = gain <= 0;
       btnReinc.textContent = `Reinkarnasi (+${gain} Dao)`;
-      document.getElementById("reincDesc").textContent =
-        `Total Dao: ${game.totalDaoEarned} • +${((getDaoQiMult() - 1) * 100).toFixed(0)}% Qi, +${((getDaoSsMult() - 1) * 100).toFixed(0)}% SS, +${getDaoRollBonus()} dadu`;
+      document.getElementById("reincDesc").textContent = `Total Dao: ${game.totalDaoEarned} • Siklus: ${game.reincarnations}`;
+
+      document.getElementById("tribShop").innerHTML = TRIB_PILLS.map((t) =>
+        `<div class="item"><div><div class="item-title">${t.name} (Stok: ${game.pillStock[t.id] || 0})</div><div class="item-desc">${t.desc}</div></div><button class="pill-btn" ${game.ss < t.cost ? "disabled" : ""} onclick="buyTribPill('${t.id}')">${t.cost} SS</button></div>`
+      ).join("");
+
+      document.getElementById("shop").innerHTML = UPGRADES.map((u) => {
+        const lv = game.lv[u.id] || 0; const maxed = u.maxLv && lv >= u.maxLv; const cost = upgradeCost(u);
+        return `<div class="item"><div><div class="item-title">${u.name} ${u.consumable ? "" : `(Lv.${lv})`}</div><div class="item-desc">${u.desc}</div></div><button ${maxed || game.ss < cost ? "disabled" : ""} onclick="buyUpgrade('${u.id}')">${maxed ? "MAX" : `${cost} SS`}</button></div>`;
+      }).join("");
+
+      document.getElementById("daoSkillMeta").textContent = `Poin Dao tersedia: ${game.dao}`;
+      document.getElementById("daoSkills").innerHTML = DAO_SKILLS.map((s) => {
+        const lv = game.daoLv[s.id] || 0; const maxed = lv >= s.maxLv;
+        return `<div class="item"><div><div class="item-title">${s.name} (Lv.${lv}/${s.maxLv})</div><div class="item-desc">${s.desc}</div></div><button class="dao" ${maxed || game.dao < s.cost ? "disabled" : ""} onclick="buyDaoSkill('${s.id}')">${maxed ? "MAX" : `${s.cost} Dao`}</button></div>`;
+      }).join("");
 
       document.querySelectorAll(".dur-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.hours) === selectedHours));
       const expEl = document.getElementById("expStatus");
@@ -490,19 +584,8 @@
         return `<div class="item"><div><div class="item-title">${c.name}</div><div class="item-desc">${c.desc} • ~${estQi} Qi, +${estSs} SS</div></div><button ${locked || game.expedition ? "disabled" : ""} onclick="startExpedition('${c.id}')">${locked ? `Min. ${REALMS[c.minRealm].name.split(" ")[0]}` : "Kirim"}</button></div>`;
       }).join("");
 
-      document.getElementById("shop").innerHTML = UPGRADES.map((u) => {
-        const lv = game.lv[u.id] || 0; const maxed = u.maxLv && lv >= u.maxLv; const cost = upgradeCost(u);
-        return `<div class="item"><div><div class="item-title">${u.name} ${u.consumable ? "" : `(Lv.${lv})`}</div><div class="item-desc">${u.desc}</div></div><button ${maxed || game.ss < cost ? "disabled" : ""} onclick="buyUpgrade('${u.id}')">${maxed ? "MAX" : `${cost} SS`}</button></div>`;
-      }).join("");
-
-      document.getElementById("daoSkillMeta").textContent = `Poin Dao tersedia: ${game.dao}`;
-      document.getElementById("daoSkills").innerHTML = DAO_SKILLS.map((s) => {
-        const lv = game.daoLv[s.id] || 0; const maxed = lv >= s.maxLv;
-        return `<div class="item"><div><div class="item-title">${s.name} (Lv.${lv}/${s.maxLv})</div><div class="item-desc">${s.desc}</div></div><button class="dao" ${maxed || game.dao < s.cost ? "disabled" : ""} onclick="buyDaoSkill('${s.id}')">${maxed ? "MAX" : `${s.cost} Dao`}</button></div>`;
-      }).join("");
-
       const cdLeft = Math.max(0, (game.pveCooldownUntil - Date.now()) / 1000);
-      document.getElementById("pveMeta").textContent = cdLeft > 0 ? `Cooldown PvE: ${cdLeft.toFixed(0)}d` : `Cooldown: Siap • Power kamu: ${myPwr}`;
+      document.getElementById("pveMeta").textContent = cdLeft > 0 ? `Cooldown PvE: ${cdLeft.toFixed(0)}d` : `Cooldown: Siap • Power kamu: ${getPower()}`;
       document.getElementById("pveList").innerHTML = PVE_ENEMIES.map((e) => {
         const locked = game.realm < e.minRealm; const cleared = !!game.clearedBosses[e.id];
         const tagClass = e.kind === "Boss" ? "tag boss" : e.kind === "NPC" ? "tag npc" : "tag";
@@ -516,10 +599,12 @@
     document.getElementById("btnShowIntro").onclick = () => { showIntro = true; render(); };
     document.querySelectorAll(".nav button").forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
     document.querySelectorAll(".dur-btn").forEach((b) => { b.onclick = () => { selectedHours = Number(b.dataset.hours); render(); }; });
+    document.getElementById("btnMeditate").onclick = () => { game.qi += Math.max(1, getQps() * 1.5); render(); };
+    document.getElementById("btnAdvance").onclick = doAdvance;
+    document.getElementById("btnUsePillSky").onclick = () => useTribPill("sky");
+    document.getElementById("btnUsePillGod").onclick = () => useTribPill("god");
     document.getElementById("btnReinc").onclick = doReincarnate;
     document.getElementById("btnSim10m").onclick = () => { if (game.expedition) { game.expedition.endAt -= 10 * 60 * 1000; log("Simulasi +10m."); save(); render(); } };
-    document.getElementById("btnMeditate").onclick = () => { game.qi += Math.max(1, getQps() * 1.5); render(); };
-    document.getElementById("btnTrib").onclick = doTribulation;
     document.getElementById("btnReset").onclick = () => { localStorage.removeItem(SAVE_KEY); location.reload(); };
 
     load();
