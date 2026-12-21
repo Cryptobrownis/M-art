@@ -15,8 +15,9 @@
       --gold: #f2c45a;
       --qi: #38bdf8;
       --ok: #34d399;
-      --warn: #f97316;
       --trib: #c084fc;
+      --dao: #fb7185;
+      --pve: #f97316;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -24,7 +25,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 12px;
+      padding: 12px 12px 76px;
     }
     .app { max-width: 460px; margin: 0 auto; display: grid; gap: 10px; }
     .card {
@@ -35,16 +36,13 @@
     }
     .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
+    h2 { margin: 0 0 8px; font-size: 1.25rem; color: var(--gold); }
     .realm { font-size: 0.85rem; color: var(--trib); font-weight: 700; margin-top: 2px; }
-    .muted { color: var(--muted); font-size: 0.78rem; }
-    .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
-    }
-    .stat {
-      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
-    }
-    .stat .k { font-size: 0.7rem; color: var(--muted); }
-    .stat .v { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+    .muted { color: var(--muted); font-size: 0.76rem; line-height: 1.45; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .stat { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; }
+    .stat .k { font-size: 0.68rem; color: var(--muted); }
+    .stat .v { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
     .bar-wrap { margin-top: 10px; }
     .bar-label { display: flex; justify-content: space-between; font-size: 0.76rem; margin-bottom: 4px; }
     .bar { height: 10px; background: #0a0d12; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
@@ -52,81 +50,198 @@
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     button {
       background: var(--card2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+      border-radius: 10px; padding: 9px 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
     button:active { transform: scale(0.98); }
     button.gold { background: var(--gold); color: #121212; border-color: var(--gold); }
     button.trib { background: #3b1d5e; border-color: var(--trib); }
+    button.dao { background: #4c1727; border-color: var(--dao); color: #ffe4e6; }
+    button.pve { background: #522312; border-color: var(--pve); color: #ffedd5; }
+    button.ok { background: #144332; border-color: var(--ok); color: #d1fae5; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .shop { display: grid; gap: 8px; margin-top: 8px; }
+    .list { display: grid; gap: 8px; margin-top: 8px; }
     .item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
     }
-    .item-title { font-size: 0.86rem; font-weight: 700; }
-    .item-desc { font-size: 0.73rem; color: var(--muted); }
-    .log {
-      background: #090c11; border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px; height: 118px; overflow-y: auto; font-size: 0.76rem; line-height: 1.45;
-    }
+    .item-title { font-size: 0.85rem; font-weight: 700; }
+    .item-desc { font-size: 0.72rem; color: var(--muted); }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 0.66rem; margin-left: 4px; background: #2a3548; color: var(--gold); }
+    .tag.boss { background: #5b1d2c; color: #fecdd3; }
+    .tag.npc { background: #1d3557; color: #bae6fd; }
+    .dur-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .dur-btn.active { border-color: var(--gold); color: var(--gold); background: #262f42; }
+    .exp-box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 8px; display: grid; gap: 6px; }
+    .log { background: #090c11; border: 1px solid var(--border); border-radius: 10px; padding: 8px; height: 112px; overflow-y: auto; font-size: 0.75rem; line-height: 1.45; }
     .row-mini { display: flex; gap: 6px; }
-    .row-mini button { padding: 6px 9px; font-size: 0.74rem; }
+    .row-mini button { padding: 6px 9px; font-size: 0.73rem; }
+    .intro-card { display: grid; gap: 10px; margin-top: 12px; }
+    .intro-lore { background: var(--card2); border-left: 3px solid var(--gold); border-radius: 10px; padding: 11px; font-size: 0.86rem; line-height: 1.6; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0; background: #101622;
+      border-top: 1px solid var(--border); padding: 8px 10px; z-index: 20;
+    }
+    .nav-inner { max-width: 460px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .nav button.active { border-color: var(--gold); color: var(--gold); background: #232d42; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="app">
-    <section class="card">
-      <div class="top">
-        <div>
-          <h1>Takdir Kultivasi</h1>
-          <div class="realm" id="realmName">Qi Condensation</div>
-        </div>
-        <div class="row-mini">
-          <button id="btnReset">Reset</button>
-        </div>
+    <!-- LAYAR NARASI PEMBUKA -->
+    <section class="card intro-card" id="introScreen">
+      <div>
+        <div class="muted">PROLOG • DUNIA PERSILATAN & DAO</div>
+        <h2>Takdir Kultivasi</h2>
       </div>
-
-      <div class="stats">
-        <div class="stat"><div class="k">Qi / detik</div><div class="v" id="qps">0.0</div></div>
-        <div class="stat"><div class="k">Spirit Stones</div><div class="v" id="ss">0</div></div>
-        <div class="stat"><div class="k">Resonansi</div><div class="v" id="res">0</div></div>
+      <div class="intro-lore">
+        Di atas awan sembilan langit, para kultivator menyerap <strong>Qi</strong> semesta untuk melampaui batas fana. Setiap kenaikan <em>Realm</em> dipanggil oleh murka <strong>Tribulation</strong>—ujian petir yang memisahkan keabadian dari <em>Qi Deviation</em>.
       </div>
-
-      <div class="bar-wrap">
-        <div class="bar-label">
-          <span id="qiText">Qi: 0 / 30</span>
-          <span id="intText">Integrity: 6/6</span>
-        </div>
-        <div class="bar"><i id="qiBar"></i></div>
+      <div class="intro-lore">
+        Di bawah langit, monster buas menjaga gua roh, murid sekte saling menguji pedang, dan para leluhur menyisakan warisan <strong>Dao</strong>. Jika tubuh tumbang, <strong>Reinkarnasi</strong> membuka siklus baru dengan ingatan yang kian tajam.
       </div>
-
-      <div class="actions">
-        <button class="gold" id="btnMeditate">Meditasi (+Qi)</button>
-        <button class="trib" id="btnTrib" disabled>Tribulation (Naik Realm)</button>
-      </div>
+      <button class="gold" id="btnEnterGame">Masuk ke Jalur Dao</button>
     </section>
 
-    <section class="card">
-      <div class="item-title">Upgrade & Pil/Pusaka (SS)</div>
-      <div class="shop" id="shop"></div>
-    </section>
+    <!-- LAYAR GAME UTAMA -->
+    <div id="gameScreen" class="hidden" style="display:grid; gap:10px;">
+      <section class="card">
+        <div class="top">
+          <div>
+            <h1>Takdir Kultivasi</h1>
+            <div class="realm" id="realmName">Qi Condensation</div>
+          </div>
+          <div class="row-mini">
+            <button id="btnShowIntro">Prolog</button>
+            <button id="btnReset">Reset</button>
+          </div>
+        </div>
 
-    <section class="card">
-      <div class="item-title" style="margin-bottom:6px;">Catatan Dao</div>
-      <div class="log" id="log"></div>
-    </section>
+        <div class="stats">
+          <div class="stat"><div class="k">Power</div><div class="v" id="power">0</div></div>
+          <div class="stat"><div class="k">Spirit Stones</div><div class="v" id="ss">0</div></div>
+          <div class="stat"><div class="k">Resonansi</div><div class="v" id="res">0</div></div>
+          <div class="stat"><div class="k">Dao Poin</div><div class="v" id="dao">0</div></div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-label">
+            <span id="qiText">Qi: 0 / 30 (0.0/s)</span>
+            <span id="intText">Integrity: 6/6</span>
+          </div>
+          <div class="bar"><i id="qiBar"></i></div>
+        </div>
+
+        <div class="actions">
+          <button class="gold" id="btnMeditate">Meditasi (+Qi)</button>
+          <button class="trib" id="btnTrib" disabled>Tribulation</button>
+        </div>
+      </section>
+
+      <!-- MENU 1: KULTIVASI -->
+      <div id="tabCultivation" style="display:grid; gap:10px;">
+        <section class="card">
+          <div class="top">
+            <div>
+              <div class="item-title">Reinkarnasi (Prestige)</div>
+              <div class="muted" id="reincDesc">Minimal Golden Core untuk mereset realm & meraih Dao.</div>
+            </div>
+            <button class="dao" id="btnReinc" disabled>Reinkarnasi (+0 Dao)</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="top">
+            <div>
+              <div class="item-title">Ekspedisi Gua Roh</div>
+              <div class="muted">Pilih durasi lalu kirim kultivasi AFK</div>
+            </div>
+            <div class="row-mini">
+              <button id="btnSim10m">+10m Uji</button>
+            </div>
+          </div>
+
+          <div class="dur-row">
+            <button class="dur-btn active" data-hours="1">1 Jam</button>
+            <button class="dur-btn" data-hours="4">4 Jam</button>
+            <button class="dur-btn" data-hours="8">8 Jam</button>
+          </div>
+
+          <div id="expStatus" class="exp-box"></div>
+          <div class="list" id="caves"></div>
+        </section>
+      </div>
+
+      <!-- MENU 2: BELANJA -->
+      <div id="tabShop" class="hidden" style="display:grid; gap:10px;">
+        <section class="card">
+          <div class="item-title">Upgrade & Pil/Pusaka (SS)</div>
+          <div class="list" id="shop"></div>
+        </section>
+
+        <section class="card">
+          <div class="item-title">Skill Dao Permanen</div>
+          <div class="muted" id="daoSkillMeta">Gunakan Poin Dao untuk membuka warisan lintas siklus.</div>
+          <div class="list" id="daoSkills"></div>
+        </section>
+      </div>
+
+      <!-- MENU 3: BERTARUNG -->
+      <div id="tabBattle" class="hidden" style="display:grid; gap:10px;">
+        <section class="card">
+          <div class="item-title">PvE: Monster, Boss & NPC Kultivator</div>
+          <div class="muted" id="pveMeta">Cooldown: Siap</div>
+          <div class="list" id="pveList"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="item-title" style="margin-bottom:6px;">Catatan Dao</div>
+        <div class="log" id="log"></div>
+      </section>
+    </div>
   </div>
 
+  <nav class="nav hidden" id="bottomNav">
+    <div class="nav-inner">
+      <button class="active" data-tab="cultivation">Kultivasi</button>
+      <button data-tab="shop">Belanja</button>
+      <button data-tab="battle">Bertarung</button>
+    </div>
+  </nav>
+
   <script>
-    const SAVE_KEY = "takdir_kultivasi_idle_v1";
+    const SAVE_KEY = "takdir_kultivasi_idle_v6";
     const MAX_AFK_SEC = 12 * 3600;
 
     const REALMS = [
-      { name: "Qi Condensation", reqQi: 30, bolts: 0, dmg: 0, qpsBase: 1.2 },
-      { name: "Foundation", reqQi: 90, bolts: 1, dmg: 2, qpsBase: 3.0 },
-      { name: "Golden Core", reqQi: 240, bolts: 2, dmg: 2, qpsBase: 7.5 },
-      { name: "Nascent Soul", reqQi: 600, bolts: 3, dmg: 3, qpsBase: 18.0 },
-      { name: "Immortal Ascension", reqQi: 1500, bolts: 4, dmg: 3, qpsBase: 40.0 }
+      { name: "Qi Condensation", reqQi: 30, bolts: 0, dmg: 0, qpsBase: 1.2, pwr: 15 },
+      { name: "Foundation", reqQi: 90, bolts: 1, dmg: 2, qpsBase: 3.0, pwr: 45 },
+      { name: "Golden Core", reqQi: 240, bolts: 2, dmg: 2, qpsBase: 7.5, pwr: 110 },
+      { name: "Nascent Soul", reqQi: 600, bolts: 3, dmg: 3, qpsBase: 18.0, pwr: 240 },
+      { name: "Immortal Ascension", reqQi: 1500, bolts: 4, dmg: 3, qpsBase: 40.0, pwr: 520 }
+    ];
+
+    const PVE_ENEMIES = [
+      { id: "wolf", name: "Serigala Bayangan Qi", kind: "Monster", minRealm: 0, power: 22, qi: 25, ss: 6, daoBonus: 0, cdSec: 12 },
+      { id: "lin", name: "Murid Luar Lin", kind: "NPC", minRealm: 0, power: 38, qi: 40, ss: 9, daoBonus: 0, cdSec: 15 },
+      { id: "turtle", name: "Kura-Kura Giok Retak", kind: "Monster", minRealm: 1, power: 85, qi: 95, ss: 18, daoBonus: 0, cdSec: 20 },
+      { id: "bai", name: "Tetua Bai", kind: "NPC", minRealm: 2, power: 155, qi: 210, ss: 32, daoBonus: 0, cdSec: 25 },
+      { id: "dragon", name: "Naga Petir Lembah", kind: "Boss", minRealm: 2, power: 210, qi: 320, ss: 55, daoBonus: 1, cdSec: 45 },
+      { id: "ancestor", name: "Leluhur Pedang Awan", kind: "Boss", minRealm: 3, power: 390, qi: 700, ss: 110, daoBonus: 2, cdSec: 60 }
+    ];
+
+    const CAVES = [
+      { id: "jade", name: "Gua Giok Tenang", minRealm: 0, qiMult: 1.35, ssPerHour: 2.5, heal: 2, desc: "Fokus Qi + pulih Integrity" },
+      { id: "thunder", name: "Gua Petir Kuno", minRealm: 0, qiMult: 1.0, ssPerHour: 4.5, resChance: 0.35, desc: "Fokus SS + peluang Resonansi" },
+      { id: "abyss", name: "Jurang Dao Dalam", minRealm: 1, qiMult: 1.9, ssPerHour: 6.0, resChance: 0.5, desc: "Syarat Foundation • Hasil tinggi" }
+    ];
+
+    const DAO_SKILLS = [
+      { id: "root", name: "Akar Roh Abadi", desc: "+25% Qi/detik & Qi ekspedisi per level", cost: 2, maxLv: 5 },
+      { id: "mine", name: "Tambang Giok Langit", desc: "+20% SS pasif & ekspedisi per level", cost: 3, maxLv: 5 },
+      { id: "ward", name: "Perisai Petir Dao", desc: "+1 bonus dadu Tribulation per level", cost: 4, maxLv: 3 },
+      { id: "legacy", name: "Warisan Reinkarnasi", desc: "+15 SS & +1 Resonansi awal tiap reinkarnasi", cost: 5, maxLv: 3 }
     ];
 
     const UPGRADES = [
@@ -136,17 +251,17 @@
       { id: "robe", name: "Jubah Awan", desc: "+1 bonus dadu Tribulation (lv maks 3)", baseCost: 10, mult: 2.0, maxLv: 3 }
     ];
 
+    let selectedHours = 1;
+    let activeTab = "cultivation";
+    let showIntro = true;
+
     let game = {
-      realm: 0,
-      qi: 0,
-      ss: 3,
-      integrity: 6,
-      maxIntegrity: 6,
-      resonance: 0,
-      ascended: false,
+      realm: 0, qi: 0, ss: 3, integrity: 6, maxIntegrity: 6, resonance: 0,
+      dao: 0, totalDaoEarned: 0, reincarnations: 0, ascended: false,
       lv: { meridian: 0, pill: 0, umbrella: 0, robe: 0 },
-      lastSeen: Date.now(),
-      ssTimer: 0,
+      daoLv: { root: 0, mine: 0, ward: 0, legacy: 0 },
+      clearedBosses: {}, pveCooldownUntil: 0, expedition: null,
+      lastSeen: Date.now(), ssTimer: 0,
       logs: ["Selamat datang di jalur kultivasi solo."]
     };
 
@@ -154,20 +269,26 @@
       game.logs.unshift(msg);
       if (game.logs.length > 40) game.logs.pop();
     }
-
-    function getQps() {
-      const base = REALMS[game.realm].qpsBase;
-      return base + game.lv.meridian * 0.8;
+    function getDaoQiMult() { return 1 + game.totalDaoEarned * 0.10 + (game.daoLv.root || 0) * 0.25; }
+    function getDaoSsMult() { return 1 + game.totalDaoEarned * 0.05 + (game.daoLv.mine || 0) * 0.20; }
+    function getDaoRollBonus() { return Math.min(3, Math.floor(game.totalDaoEarned / 4)) + (game.daoLv.ward || 0); }
+    function getQps() { return (REALMS[game.realm].qpsBase + game.lv.meridian * 0.8) * getDaoQiMult(); }
+    function getPower() {
+      const base = REALMS[game.realm].pwr;
+      const upg = game.lv.meridian * 10 + game.lv.umbrella * 28 + game.lv.robe * 24 + game.resonance * 12;
+      const daoBonus = 1 + game.totalDaoEarned * 0.12 + (game.daoLv.root || 0) * 0.15 + (game.daoLv.ward || 0) * 0.15;
+      return Math.round((base + upg) * daoBonus);
     }
-
-    function upgradeCost(u) {
-      const lv = game.lv[u.id] || 0;
-      return Math.ceil(u.baseCost * Math.pow(u.mult, lv));
+    function getReincarnationGain() { return (game.realm < 2 && !game.ascended) ? 0 : Math.max(1, game.realm * 2 + (game.ascended ? 5 : 0)); }
+    function upgradeCost(u) { return Math.ceil(u.baseCost * Math.pow(u.mult, game.lv[u.id] || 0)); }
+    function fmtDuration(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
 
     function save() {
       game.lastSeen = Date.now();
-      localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...game, introSeen: !showIntro }));
     }
 
     function load() {
@@ -175,26 +296,113 @@
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        game = { ...game, ...parsed, lv: { ...game.lv, ...(parsed.lv || {}) } };
+        showIntro = !parsed.introSeen;
+        game = {
+          ...game, ...parsed,
+          lv: { ...game.lv, ...(parsed.lv || {}) },
+          daoLv: { ...game.daoLv, ...(parsed.daoLv || {}) },
+          clearedBosses: { ...(parsed.clearedBosses || {}) }
+        };
         const elapsed = Math.min(MAX_AFK_SEC, Math.max(0, (Date.now() - (game.lastSeen || Date.now())) / 1000));
         if (elapsed > 5) {
           const afkQi = elapsed * getQps() * 0.65;
-          const afkSs = Math.floor(elapsed / 25);
-          game.qi += afkQi;
-          game.ss += afkSs;
+          const afkSs = Math.floor((elapsed / 25) * getDaoSsMult());
+          game.qi += afkQi; game.ss += afkSs;
           log(`AFK ${Math.floor(elapsed / 60)}m: +${afkQi.toFixed(1)} Qi, +${afkSs} SS.`);
         }
       } catch (_) {}
     }
 
+    function setTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabCultivation").classList.toggle("hidden", tab !== "cultivation");
+      document.getElementById("tabShop").classList.toggle("hidden", tab !== "shop");
+      document.getElementById("tabBattle").classList.toggle("hidden", tab !== "battle");
+      document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      render();
+    }
+
+    function fightPve(enemyId) {
+      const now = Date.now();
+      if (now < game.pveCooldownUntil) return;
+      const e = PVE_ENEMIES.find((x) => x.id === enemyId);
+      if (!e || game.realm < e.minRealm) return;
+      game.pveCooldownUntil = now + e.cdSec * 1000;
+      const myPwr = getPower();
+      const winChance = Math.min(0.98, Math.max(0.15, (myPwr / e.power) * 0.65));
+      if (Math.random() < winChance) {
+        const ssGain = Math.round(e.ss * getDaoSsMult());
+        game.qi += e.qi; game.ss += ssGain;
+        let bossNote = "";
+        if (e.daoBonus > 0 && !game.clearedBosses[e.id]) {
+          game.clearedBosses[e.id] = true;
+          game.dao += e.daoBonus; game.totalDaoEarned += e.daoBonus;
+          bossNote = ` • First Clear +${e.daoBonus} Dao!`;
+        }
+        log(`Menang lawan ${e.name} (${Math.round(winChance * 100)}%): +${e.qi} Qi, +${ssGain} SS${bossNote}`);
+      } else {
+        game.integrity = Math.max(1, game.integrity - 1);
+        game.qi = Math.max(0, game.qi - Math.round(e.qi * 0.25));
+        log(`Kalah dari ${e.name} (Power ${myPwr} vs ${e.power}). Integrity -1.`);
+      }
+      save(); render();
+    }
+
+    function doReincarnate() {
+      const gain = getReincarnationGain();
+      if (gain <= 0) return;
+      const legacyLv = game.daoLv.legacy || 0;
+      game.dao += gain; game.totalDaoEarned += gain; game.reincarnations += 1;
+      game.realm = 0; game.qi = 0; game.ss = 3 + legacyLv * 15; game.integrity = game.maxIntegrity;
+      game.resonance = Math.min(3, legacyLv); game.ascended = false;
+      game.lv = { meridian: 0, pill: 0, umbrella: 0, robe: 0 }; game.expedition = null; game.ssTimer = 0;
+      log(`Reinkarnasi #${game.reincarnations}! +${gain} Dao.`);
+      save(); render();
+    }
+
+    function buyDaoSkill(id) {
+      const s = DAO_SKILLS.find((x) => x.id === id);
+      const lv = game.daoLv[id] || 0;
+      if (!s || lv >= s.maxLv || game.dao < s.cost) return;
+      game.dao -= s.cost; game.daoLv[id] = lv + 1;
+      log(`Skill Dao ${s.name} ke Lv.${game.daoLv[id]}.`);
+      save(); render();
+    }
+
+    function startExpedition(caveId) {
+      if (game.expedition) return;
+      const cave = CAVES.find((c) => c.id === caveId);
+      if (!cave || game.realm < cave.minRealm) return;
+      const now = Date.now();
+      game.expedition = { caveId, hours: selectedHours, startAt: now, endAt: now + selectedHours * 3600 * 1000 };
+      log(`Ekspedisi ${cave.name} (${selectedHours} jam) dimulai.`);
+      save(); render();
+    }
+
+    function claimExpedition() {
+      const exp = game.expedition;
+      if (!exp || Date.now() < exp.endAt) return;
+      const cave = CAVES.find((c) => c.id === exp.caveId) || CAVES[0];
+      const rewardQi = exp.hours * 3600 * getQps() * 0.8 * cave.qiMult;
+      const rewardSs = Math.round(exp.hours * cave.ssPerHour * getDaoSsMult());
+      game.qi += rewardQi; game.ss += rewardSs;
+      if (cave.heal) game.integrity = Math.min(game.maxIntegrity, game.integrity + cave.heal);
+      let bonusText = "";
+      if (cave.resChance && exp.hours >= 4 && Math.random() < cave.resChance && game.resonance < 3) {
+        game.resonance += 1; bonusText = " • +1 Resonansi!";
+      }
+      game.expedition = null;
+      log(`Klaim ${cave.name}: +${Math.floor(rewardQi)} Qi, +${rewardSs} SS${bonusText}`);
+      save(); render();
+    }
+
+    function cancelExpedition() { game.expedition = null; log("Ekspedisi dibatalkan."); save(); render(); }
+
     function tick(dt) {
       game.qi += getQps() * dt;
       game.ssTimer += dt;
       const interval = Math.max(4, 10 - game.lv.meridian * 0.5);
-      if (game.ssTimer >= interval) {
-        game.ssTimer -= interval;
-        game.ss += 1;
-      }
+      if (game.ssTimer >= interval) { game.ssTimer -= interval; game.ss += Math.max(1, Math.round(getDaoSsMult())); }
       render();
     }
 
@@ -204,36 +412,23 @@
       const nextIdx = Math.min(REALMS.length - 1, game.realm + 1);
       const next = REALMS[nextIdx];
       game.qi -= cur.reqQi;
-
       let totalDmg = 0;
       for (let i = 0; i < next.bolts; i++) {
-        const roll = Math.floor(Math.random() * 6) + 1 + game.resonance + game.lv.robe;
-        let dmg = next.dmg;
-        if (roll >= 5) dmg = 0;
-        else if (roll >= 3) dmg = Math.max(0, dmg - 1);
+        const roll = Math.floor(Math.random() * 6) + 1 + game.resonance + game.lv.robe + getDaoRollBonus();
+        let dmg = roll >= 5 ? 0 : roll >= 3 ? Math.max(0, next.dmg - 1) : next.dmg;
         dmg = Math.max(0, dmg - game.lv.umbrella);
-        totalDmg += dmg;
-        game.integrity -= dmg;
+        totalDmg += dmg; game.integrity -= dmg;
       }
-
       if (game.integrity <= 0) {
         game.integrity = game.lv.pill > 0 ? (game.lv.pill--, 3) : 2;
-        game.qi *= 0.5;
-        game.resonance = Math.min(3, game.resonance + 1);
-        log(`Qi Deviation! (dmg ${totalDmg}). Resonansi naik jadi ${game.resonance}.`);
+        game.qi *= 0.5; game.resonance = Math.min(3, game.resonance + 1);
+        log(`Qi Deviation! (dmg ${totalDmg}).`);
       } else {
-        game.realm = nextIdx;
-        game.integrity = game.maxIntegrity;
-        game.ss += 5;
-        if (nextIdx === REALMS.length - 1) {
-          game.ascended = true;
-          log("Immortal Ascension tercapai! Mode Endless aktif.");
-        } else {
-          log(`Lolos Tribulation → ${next.name} (+5 SS).`);
-        }
+        game.realm = nextIdx; game.integrity = game.maxIntegrity; game.ss += 5;
+        if (nextIdx === REALMS.length - 1) { game.ascended = true; log("Immortal Ascension tercapai!"); }
+        else log(`Lolos Tribulation → ${next.name} (+5 SS).`);
       }
-      save();
-      render();
+      save(); render();
     }
 
     function buyUpgrade(id) {
@@ -243,77 +438,94 @@
       const cost = upgradeCost(u);
       if (game.ss < cost) return;
       game.ss -= cost;
-
-      if (u.consumable) {
-        game.integrity = Math.min(game.maxIntegrity, game.integrity + 3);
-        log(`Minum ${u.name}: Integrity +3.`);
-      } else {
-        game.lv[id] = lv + 1;
-        log(`Upgrade ${u.name} ke Lv.${game.lv[id]}.`);
-      }
-      save();
-      render();
+      if (u.consumable) { game.integrity = Math.min(game.maxIntegrity, game.integrity + 3); log(`Minum ${u.name}: Integrity +3.`); }
+      else { game.lv[id] = lv + 1; log(`Upgrade ${u.name} ke Lv.${game.lv[id]}.`); }
+      save(); render();
     }
 
     function render() {
+      document.getElementById("introScreen").classList.toggle("hidden", !showIntro);
+      document.getElementById("gameScreen").classList.toggle("hidden", showIntro);
+      document.getElementById("bottomNav").classList.toggle("hidden", showIntro);
+      if (showIntro) return;
+
       const cur = REALMS[game.realm];
-      document.getElementById("realmName").textContent =
-        game.ascended ? `${cur.name} (Endless)` : cur.name;
-      document.getElementById("qps").textContent = getQps().toFixed(1);
+      const qps = getQps();
+      const myPwr = getPower();
+      document.getElementById("realmName").textContent = game.ascended ? `${cur.name} (Endless)` : cur.name;
+      document.getElementById("power").textContent = myPwr;
       document.getElementById("ss").textContent = Math.floor(game.ss);
       document.getElementById("res").textContent = game.resonance;
-
-      const pct = Math.min(100, (game.qi / cur.reqQi) * 100);
-      document.getElementById("qiBar").style.width = `${pct}%`;
-      document.getElementById("qiText").textContent = `Qi: ${Math.floor(game.qi)} / ${cur.reqQi}`;
+      document.getElementById("dao").textContent = game.dao;
+      document.getElementById("qiBar").style.width = `${Math.min(100, (game.qi / cur.reqQi) * 100)}%`;
+      document.getElementById("qiText").textContent = `Qi: ${Math.floor(game.qi)} / ${cur.reqQi} (${qps.toFixed(1)}/s)`;
       document.getElementById("intText").textContent = `Integrity: ${game.integrity}/${game.maxIntegrity}`;
 
       const btnTrib = document.getElementById("btnTrib");
       btnTrib.disabled = game.ascended || game.qi < cur.reqQi;
-      btnTrib.textContent = game.ascended
-        ? "Puncak Tercapai"
-        : `Tribulation (${REALMS[Math.min(REALMS.length - 1, game.realm + 1)].bolts} Petir)`;
+      btnTrib.textContent = game.ascended ? "Puncak Tercapai" : `Tribulation (${REALMS[Math.min(REALMS.length - 1, game.realm + 1)].bolts} Petir)`;
 
-      const shopEl = document.getElementById("shop");
-      shopEl.innerHTML = "";
-      UPGRADES.forEach((u) => {
-        const lv = game.lv[u.id] || 0;
-        const maxed = u.maxLv && lv >= u.maxLv;
-        const cost = upgradeCost(u);
-        const div = document.createElement("div");
-        div.className = "item";
-        div.innerHTML = `
-          <div>
-            <div class="item-title">${u.name} ${u.consumable ? "" : `(Lv.${lv})`}</div>
-            <div class="item-desc">${u.desc}</div>
-          </div>
-          <button ${maxed || game.ss < cost ? "disabled" : ""} onclick="buyUpgrade('${u.id}')">
-            ${maxed ? "MAX" : `${cost} SS`}
-          </button>`;
-        shopEl.appendChild(div);
-      });
+      const gain = getReincarnationGain();
+      const btnReinc = document.getElementById("btnReinc");
+      btnReinc.disabled = gain <= 0;
+      btnReinc.textContent = `Reinkarnasi (+${gain} Dao)`;
+      document.getElementById("reincDesc").textContent =
+        `Total Dao: ${game.totalDaoEarned} • +${((getDaoQiMult() - 1) * 100).toFixed(0)}% Qi, +${((getDaoSsMult() - 1) * 100).toFixed(0)}% SS, +${getDaoRollBonus()} dadu`;
+
+      document.querySelectorAll(".dur-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.hours) === selectedHours));
+      const expEl = document.getElementById("expStatus");
+      if (!game.expedition) {
+        expEl.innerHTML = `<div class="muted">Durasi terpilih: <strong>${selectedHours} Jam</strong>.</div>`;
+      } else {
+        const exp = game.expedition;
+        const cave = CAVES.find((c) => c.id === exp.caveId) || CAVES[0];
+        const remSec = (exp.endAt - Date.now()) / 1000;
+        expEl.innerHTML = `<div class="top"><div><div class="item-title">${cave.name} (${exp.hours} Jam)</div><div class="muted">${remSec <= 0 ? "Selesai!" : `Sisa: ${fmtDuration(remSec)}`}</div></div>${remSec <= 0 ? `<button class="ok" onclick="claimExpedition()">Klaim</button>` : `<button onclick="cancelExpedition()">Batal</button>`}</div>`;
+      }
+
+      document.getElementById("caves").innerHTML = CAVES.map((c) => {
+        const locked = game.realm < c.minRealm;
+        const estQi = Math.floor(selectedHours * 3600 * qps * 0.8 * c.qiMult);
+        const estSs = Math.round(selectedHours * c.ssPerHour * getDaoSsMult());
+        return `<div class="item"><div><div class="item-title">${c.name}</div><div class="item-desc">${c.desc} • ~${estQi} Qi, +${estSs} SS</div></div><button ${locked || game.expedition ? "disabled" : ""} onclick="startExpedition('${c.id}')">${locked ? `Min. ${REALMS[c.minRealm].name.split(" ")[0]}` : "Kirim"}</button></div>`;
+      }).join("");
+
+      document.getElementById("shop").innerHTML = UPGRADES.map((u) => {
+        const lv = game.lv[u.id] || 0; const maxed = u.maxLv && lv >= u.maxLv; const cost = upgradeCost(u);
+        return `<div class="item"><div><div class="item-title">${u.name} ${u.consumable ? "" : `(Lv.${lv})`}</div><div class="item-desc">${u.desc}</div></div><button ${maxed || game.ss < cost ? "disabled" : ""} onclick="buyUpgrade('${u.id}')">${maxed ? "MAX" : `${cost} SS`}</button></div>`;
+      }).join("");
+
+      document.getElementById("daoSkillMeta").textContent = `Poin Dao tersedia: ${game.dao}`;
+      document.getElementById("daoSkills").innerHTML = DAO_SKILLS.map((s) => {
+        const lv = game.daoLv[s.id] || 0; const maxed = lv >= s.maxLv;
+        return `<div class="item"><div><div class="item-title">${s.name} (Lv.${lv}/${s.maxLv})</div><div class="item-desc">${s.desc}</div></div><button class="dao" ${maxed || game.dao < s.cost ? "disabled" : ""} onclick="buyDaoSkill('${s.id}')">${maxed ? "MAX" : `${s.cost} Dao`}</button></div>`;
+      }).join("");
+
+      const cdLeft = Math.max(0, (game.pveCooldownUntil - Date.now()) / 1000);
+      document.getElementById("pveMeta").textContent = cdLeft > 0 ? `Cooldown PvE: ${cdLeft.toFixed(0)}d` : `Cooldown: Siap • Power kamu: ${myPwr}`;
+      document.getElementById("pveList").innerHTML = PVE_ENEMIES.map((e) => {
+        const locked = game.realm < e.minRealm; const cleared = !!game.clearedBosses[e.id];
+        const tagClass = e.kind === "Boss" ? "tag boss" : e.kind === "NPC" ? "tag npc" : "tag";
+        return `<div class="item"><div><div class="item-title">${e.name}<span class="${tagClass}">${e.kind}${cleared ? " ✓" : ""}</span></div><div class="item-desc">Pwr ${e.power} • +${e.qi} Qi, +${e.ss} SS${e.daoBonus ? `, +${e.daoBonus} Dao` : ""}</div></div><button class="pve" ${locked || cdLeft > 0 ? "disabled" : ""} onclick="fightPve('${e.id}')">${locked ? `Min. ${REALMS[e.minRealm].name.split(" ")[0]}` : "Lawan"}</button></div>`;
+      }).join("");
 
       document.getElementById("log").innerHTML = game.logs.map((l) => `<div>• ${l}</div>`).join("");
     }
 
-    document.getElementById("btnMeditate").onclick = () => {
-      game.qi += Math.max(1, getQps() * 1.5);
-      render();
-    };
+    document.getElementById("btnEnterGame").onclick = () => { showIntro = false; save(); render(); };
+    document.getElementById("btnShowIntro").onclick = () => { showIntro = true; render(); };
+    document.querySelectorAll(".nav button").forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
+    document.querySelectorAll(".dur-btn").forEach((b) => { b.onclick = () => { selectedHours = Number(b.dataset.hours); render(); }; });
+    document.getElementById("btnReinc").onclick = doReincarnate;
+    document.getElementById("btnSim10m").onclick = () => { if (game.expedition) { game.expedition.endAt -= 10 * 60 * 1000; log("Simulasi +10m."); save(); render(); } };
+    document.getElementById("btnMeditate").onclick = () => { game.qi += Math.max(1, getQps() * 1.5); render(); };
     document.getElementById("btnTrib").onclick = doTribulation;
-    document.getElementById("btnReset").onclick = () => {
-      localStorage.removeItem(SAVE_KEY);
-      location.reload();
-    };
+    document.getElementById("btnReset").onclick = () => { localStorage.removeItem(SAVE_KEY); location.reload(); };
 
     load();
     render();
     let last = performance.now();
-    setInterval(() => {
-      const now = performance.now();
-      tick((now - last) / 1000);
-      last = now;
-    }, 250);
+    setInterval(() => { const now = performance.now(); tick((now - last) / 1000); last = now; }, 250);
     setInterval(save, 5000);
     window.addEventListener("beforeunload", save);
   </script>
